@@ -1,15 +1,16 @@
 # README image assets
 
-The root `README.md` shows the two product surfaces, in this order:
+The root [README](../../README.md) uses [Solar Drift](solar-drift.svg), a vector illustration
+based on the [browser starter](../../packages/desktop/src/web/starter). The following
+older desktop captures are retained as historical references:
 
 | Order | Surface | Screenshot | Vector reference |
 |---|---|---|---|
 | 1 | **Cowork** — the agent surface | `sketch-agent-cowork.png` | `sketch-agent-cowork.svg` |
 | 2 | **Code** — the IDE surface | `sketch-ide-code.png` | `sketch-ide-code.svg` |
 
-Real screenshots are preferred. The `.svg` files are hand-built vector references of the same two
-screens, kept as a fallback that always renders, stays crisp at any width, and diffs readably when the
-UI changes.
+These captures predate the current desktop layout. Check them against the running app
+before using them to illustrate a feature.
 
 ## Adding or replacing the screenshots
 
