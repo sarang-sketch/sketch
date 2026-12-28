@@ -80,3 +80,10 @@ structure, including the workers, fonts and JavaScript chunks. The build uses re
 paths so it can live under a subdirectory. The [CI workflow](../.github/workflows/ci.yml)
 also produces a **sketch-web** artifact. Only deploy the static output, never the desktop
 development bridge.
+
+For GitHub Pages, choose **GitHub Actions** as the publishing source. Allow the publishing
+branch in the `github-pages` environment and set the repository Actions variable
+`SKETCH_PAGES_BRANCH` to that branch's name. The next push to that branch publishes the
+same **sketch-web** artifact after CI passes. Pull requests, tags and repositories without
+the variable only run verification. When moving from a preview branch to `main`, switch the
+variable before merging and remove the preview branch from the environment.

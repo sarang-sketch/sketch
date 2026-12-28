@@ -43,3 +43,25 @@ jobs:
           name: internal-benchmark-report
           path: .sketch/bench/*.json
           if-no-files-found: error
+
+  pages:
+    name: Publish web editor
+    needs: verify
+    if: github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name == vars.SKETCH_PAGES_BRANCH
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sketch-web
+          path: site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
