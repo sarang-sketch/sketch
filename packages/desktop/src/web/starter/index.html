@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solar Drift</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas aria-label="A setting sun over drifting waves"></canvas>
+  <header>
+    <svg viewBox="0 0 30 28" width="28" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M2 16h26M5 20h20M9 24h12M6 13a9 9 0 0 1 18 0"/>
+    </svg>
+    Solar Drift
+  </header>
+  <button id="pause" aria-label="Pause motion" title="Pause motion">
+    <svg viewBox="0 0 24 24" width="17" fill="currentColor">
+      <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+    </svg>
+  </button>
+  <footer>
+    <label>Amplitude <input id="amplitude" type="range" min="4" max="75"></label>
+    <label>Speed <input id="speed" type="range" min="1" max="100"></label>
+  </footer>
+  <script src="landscape.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

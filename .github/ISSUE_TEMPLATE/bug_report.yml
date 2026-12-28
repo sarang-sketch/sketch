@@ -15,6 +15,7 @@ body:
     attributes:
       label: Where it happens
       options:
+        - Web IDE (editor, preview, console, export)
         - Cowork (agent surface)
         - Code (IDE surface)
         - Engine / CLI (packages/core)
@@ -28,6 +29,7 @@ body:
     attributes:
       label: How you were running it
       options:
+        - Web IDE (hosted or npm run dev)
         - Packaged app (installer)
         - npm run dev:desktop (Vite dev server)
         - npm run tauri dev
@@ -62,7 +64,7 @@ body:
   - type: input
     id: env
     attributes:
-      label: OS, Node version, and commit
+      label: OS, browser or Node version, and commit if known
       placeholder: "Windows 11, Node 22.11.0, commit a983300"
     validations:
       required: true

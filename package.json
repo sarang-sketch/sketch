@@ -12,6 +12,9 @@
     "node": ">=20"
   },
   "scripts": {
+    "dev": "npm run dev:web -w @sketch/desktop",
+    "build:web": "npm run build:web -w @sketch/desktop",
+    "preview:web": "npm run preview:web -w @sketch/desktop",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
