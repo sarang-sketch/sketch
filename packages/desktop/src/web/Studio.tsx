@@ -10,8 +10,8 @@ import { Commands, FileIcon, NameDialog, type Command } from './Controls'
 import { Preview, OutputPanel, usePreview, type Panel } from './Output'
 import { Sidebar } from './Sidebar'
 import { buildPage } from './preview'
-import { sourceArchive } from './archive'
-import { blank, projectName, download, ROOT, readProject, snapshot, sourceFiles, starter } from './project'
+import { readSourceArchive, sourceArchive } from './archive'
+import { blank, projectName, download, MAX_FILES, ROOT, readProject, snapshot, sourceFiles, starter } from './project'
 import { useDraft, type readDraft } from './draft'
 import s from './Studio.module.css'
 
@@ -93,12 +93,17 @@ export function Studio({ initial }: { initial: ReturnType<typeof readDraft> }) {
   async function load(file: File) {
     try {
       if (file.size > 10_000_000) throw new Error('Choose a smaller Sketch project.')
-      const data = readProject(await file.text())
+      const data = /\.zip$/i.test(file.name)
+        ? readSourceArchive(new Uint8Array(await file.arrayBuffer()))
+        : readProject(await file.text())
       await replace(data.files, data.active, 'Import')
-    } catch (error) { setNotice(error instanceof SyntaxError ? 'Choose a valid Sketch project JSON file.' : String(error)) }
+    } catch (error) {
+      setNotice(error instanceof SyntaxError ? 'Choose a source ZIP or a Sketch project JSON file.'
+        : error instanceof Error ? error.message : String(error))
+    }
   }
   function create() {
-    if (Object.keys(files).length >= 100) setNotice('This project has reached 100 files.')
+    if (Object.keys(files).length >= MAX_FILES) setNotice('This project has reached 100 files.')
     else setPopup('new')
   }
   function updateFile(name: string) {
@@ -137,7 +142,7 @@ export function Studio({ initial }: { initial: ReturnType<typeof readDraft> }) {
   const project: Command[] = [
     { label: 'New blank project', icon: <Code />, run: () => void replace(blank, 'index.html', 'Create') },
     { label: 'New file', icon: <FilePlus />, run: create },
-    { label: 'Import Sketch project', icon: <Upload />, run: openImport },
+    { label: 'Import source ZIP or Sketch project', icon: <Upload />, run: openImport },
     ...exports,
     { label: 'Reset to Solar Drift', icon: <Refresh />, run: () => void replace(starter, 'main.js', 'Reset') },
   ]
@@ -221,7 +226,7 @@ export function Studio({ initial }: { initial: ReturnType<typeof readDraft> }) {
       <button className={s.secondary} onClick={() => setPopup('export')} aria-label="Export"><Download size={15} /><span>Export</span></button>
       <button className={s.primary} onClick={run} title="Run (Ctrl+Enter)"><Play size={14} fill="currentColor" />Run</button>
     </header>
-    <input hidden type="file" accept=".json" ref={input} onChange={e => { const file = e.target.files?.[0]; if (file) void load(file); e.target.value = '' }} />
+    <input hidden type="file" accept=".zip,.json" ref={input} onChange={e => { const file = e.target.files?.[0]; if (file) void load(file); e.target.value = '' }} />
     {draft.error ? <div className={s.notice} role="alert">
       {draft.error}
       <button className={s.secondary} onClick={exportProject}>Export copy</button>

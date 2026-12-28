@@ -9,6 +9,7 @@ export const STORE = 'sketch.studio.draft.v1'
 export const ROOT = '/solar-drift/'
 export const ENTRY = ROOT + 'index.html'
 export const LIMIT = 1_500_000
+export const MAX_FILES = 100
 export const blank: Record<string, string> = {
   'index.html': `<!doctype html>
 <html lang="en">
@@ -36,7 +37,7 @@ export const starter: Record<string, string> = {
   'index.html': html, 'style.css': css, 'main.js': main, 'landscape.js': landscape,
   'README.md': `# Solar Drift
 
-A little solar system drawn with the Canvas API.
+A sunset over moving waves, drawn with the Canvas API.
 
 - In main.js, change the colors in scene.sun or the number of waves.
 - In style.css, experiment with the control layout.
@@ -47,7 +48,7 @@ with a script src or stylesheet link. Use plain JavaScript and local
 filenames. The preview does not fetch packages or external assets.
 
 Run: Ctrl+Enter. Search: Ctrl+Shift+F. Commands: Ctrl+K.
-Export HTML for a standalone page, or a project to reopen in Sketch.
+Export HTML for a standalone page, or a source ZIP to edit in Sketch or on desktop.
 `,
 }
 
@@ -55,18 +56,25 @@ export function validName(name: string) {
   return /^[\w-][\w. -]{0,90}\.[a-z0-9]{1,12}$/i.test(name)
 }
 
+export function validateFiles(input: unknown): asserts input is Record<string, string> {
+  if (!input || typeof input !== 'object' || Array.isArray(input) || !Object.hasOwn(input, 'index.html')) {
+    throw new Error('Choose a project containing index.html at the top level.')
+  }
+  const files = Object.entries(input)
+  if (files.length > MAX_FILES || files.some(([name, value]) => !validName(name) || typeof value !== 'string') ||
+      files.reduce((size, [, value]) => size + (value as string).length, 0) > LIMIT) {
+    throw new Error('Use up to 100 text files and 1.5 million characters per project, without subfolders.')
+  }
+}
+
 export function readProject(raw: string) {
   // JSON may encode one character as six bytes (e.g. a control character).
   if (raw.length > 10_000_000) throw new Error('Project is too large to import.')
   const data = JSON.parse(raw)
-  if (data?.version !== 1 || !data.files || typeof data.files !== 'object' || Array.isArray(data.files) ||
-      typeof data.files['index.html'] !== 'string') throw new Error('Choose a Sketch project containing index.html.')
-  const files = Object.entries(data.files)
-  if (files.length > 100 || files.some(([name, value]) => !validName(name) || typeof value !== 'string') ||
-      files.reduce((size, [, value]) => size + (value as string).length, 0) > LIMIT) {
-    throw new Error('Use up to 100 text files and 1.5 million characters per project, without subfolders.')
-  }
-  return { files: data.files as Record<string, string>, active: String(data.active ?? ''), settings: normalizeEditorSettings(data.settings), live: data.live !== false }
+  if (data?.version !== 1) throw new Error('Choose a version 1 Sketch project.')
+  const files: unknown = data.files
+  validateFiles(files)
+  return { files, active: String(data.active ?? ''), settings: normalizeEditorSettings(data.settings), live: data.live !== false }
 }
 
 export function initialProject(saved?: ReturnType<typeof readProject>): Partial<AppState> {

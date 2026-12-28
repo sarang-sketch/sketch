@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { strFromU8, unzipSync } from 'fflate'
-import { sourceArchive } from './archive'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { readSourceArchive, sourceArchive } from './archive'
 import { DEFAULT_EDITOR_SETTINGS } from '../state/AppState'
 import { blank, findMatches, initialProject, projectName, readProject, ROOT, snapshot, sourceFiles, starter } from './project'
 import { buildPage, readMessage } from './preview'
@@ -14,6 +14,28 @@ describe('browser project portability', () => {
   it('does not create a ZIP that loses a file on a case-insensitive desktop', () => {
     expect(() => sourceArchive({ ...blank, 'Main.js': 'different' })).toThrow(/Main.js.*main.js/)
     expect(() => sourceArchive({ ...blank, 'AUX.notes.md': '' })).toThrow(/AUX.notes.md/)
+  })
+  it('reopens the entire exported project, including empty files, BOMs and CRLF', () => {
+    const files = { ...starter, 'notes.md': '\uFEFF東京 🌅\r\n', 'empty.css': '' }
+    expect(readSourceArchive(sourceArchive(files))).toEqual({ files, active: 'main.js' })
+    expect(readSourceArchive(sourceArchive({ 'index.html': '' })).active).toBe('index.html')
+  })
+  it('refuses broken, ambiguous, nested or non-text sources without returning a partial project', () => {
+    const page = { 'index.html': strToU8('<title>Test</title>') }
+    expect(() => readSourceArchive(new Uint8Array(3))).toThrow(/ZIP/)
+    expect(() => readSourceArchive(zipSync({ 'test.js': strToU8('') }))).toThrow(/index.html/)
+    for (const name of ['../file.js', 'folder/file.js', 'INDEX.html', 'NUL.txt']) {
+      expect(() => readSourceArchive(zipSync({ ...page, [name]: strToU8('') }))).toThrow(/Rename/)
+    }
+    expect(() => readSourceArchive(zipSync({ ...page, 'raw.bin': new Uint8Array([255]) }))).toThrow(/UTF-8/)
+  })
+  it('bounds ZIP entries and expanded bytes as well as decoded characters', () => {
+    const page = { 'index.html': strToU8('') }
+    const more = Object.fromEntries(Array.from({ length: 100 }, (_, n) => [n + '.txt', strToU8('')]))
+    expect(() => readSourceArchive(zipSync({ ...page, ...more }))).toThrow(/100 text files/)
+    const large = (size: number) => zipSync({ ...page, 'big.txt': new Uint8Array(size).fill(65) })
+    expect(() => readSourceArchive(large(4_500_001))).toThrow(/Choose a ZIP/)
+    expect(() => readSourceArchive(large(1_500_001))).toThrow(/1.5 million/)
   })
   it('restores a multi-file edit, active document, manual preview, and editor settings', () => {
     const edited = { ...starter, 'main.js': 'console.log("Δ")', 'notes.md': 'hello' }

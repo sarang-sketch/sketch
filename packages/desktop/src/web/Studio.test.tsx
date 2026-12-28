@@ -4,6 +4,7 @@ import { ConfirmProvider } from '../components/ConfirmDialog'
 import { AppStateProvider, DEFAULT_EDITOR_SETTINGS } from '../state/AppState'
 import { PREVIOUS, readDraft } from './draft'
 import { blank, initialProject, snapshot, STORE } from './project'
+import { sourceArchive } from './archive'
 import { Studio } from './Studio'
 
 vi.mock('../editor/CodeEditor', () => ({ CodeEditor: () => null }))
@@ -47,6 +48,24 @@ it('opens the source of a runtime error and ignores locations outside the curren
 })
 
 describe('browser draft recovery', () => {
+  it('imports source ZIPs only after confirmation, with execution paused and the old draft recoverable', async () => {
+    localStorage.setItem(STORE, current)
+    open()
+    const files = { ...blank, 'main.js': 'console.log("imported")', 'more.txt': 'hello' }
+    const bytes = sourceArchive(files)
+    const zip = { name: 'example.ZIP', size: bytes.length, arrayBuffer: async () => bytes.buffer }
+    fireEvent.change(document.querySelector('input[type=file]')!, { target: { files: [zip] } })
+    const confirm = await screen.findByText('Import')
+    expect(localStorage.getItem(STORE)).toBe(current)
+    fireEvent.click(confirm)
+    await screen.findByText('Project loaded. Choose Run to start the preview.')
+    expect(screen.queryByTitle('Project output')).toBeNull()
+    fireEvent(window, new Event('pagehide'))
+    expect(readDraft().project?.files).toEqual(files)
+    expect(readDraft().project?.live).toBe(false)
+    expect(readDraft(PREVIOUS).project?.files['notes.md']).toBe('save me')
+  })
+
   it('restores the previous project after reload without running its code', async () => {
     localStorage.setItem(STORE, current)
     open()

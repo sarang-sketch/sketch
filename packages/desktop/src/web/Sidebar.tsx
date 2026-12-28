@@ -27,7 +27,7 @@ export function Sidebar({ files, active, search, select, edit, create, load, clo
     <header>{search ? 'Search' : 'Explorer'}<div className={s.spacer} />
       {!search && <>
         <button className={s.icon} onClick={create} aria-label="New file" title="New file"><FilePlus size={15} /></button>
-        <button className={s.icon} onClick={load} aria-label="Import project" title="Import Sketch project"><Upload size={15} /></button>
+        <button className={s.icon} onClick={load} aria-label="Import project" title="Import source ZIP or Sketch project"><Upload size={15} /></button>
       </>}
       <button className={s.icon} onClick={close} aria-label="Close sidebar"><X size={15} /></button>
     </header>
