@@ -37,7 +37,8 @@ the colors in `scene.sun`, then switch to the phone viewport.
 | Find a symbol across files | **Ctrl+Shift+F**, then select a matching line |
 | Run only when you choose | Switch **Live** to **Manual**, then press **Ctrl+Enter** |
 | Start over or reopen a project | Click the project name at the top left |
-| Keep the editable source | **Export → Download Sketch project** |
+| Continue in the desktop IDE | **Export → Download source ZIP**, then extract it and open the folder |
+| Reopen a project in the browser | **Export → Download Sketch project** |
 | Share a page anyone can open | **Export → Download standalone HTML** |
 
 The browser saves one draft and, when space permits, the project it replaced. Use **Restore

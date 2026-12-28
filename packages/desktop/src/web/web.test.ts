@@ -1,9 +1,20 @@
 import { describe, expect, it } from 'vitest'
+import { strFromU8, unzipSync } from 'fflate'
+import { sourceArchive } from './archive'
 import { DEFAULT_EDITOR_SETTINGS } from '../state/AppState'
 import { blank, findMatches, initialProject, projectName, readProject, ROOT, snapshot, sourceFiles, starter } from './project'
 import { buildPage, readMessage } from './preview'
 
 describe('browser project portability', () => {
+  it('extracts as ordinary UTF-8 files with original references, newlines and unlinked files intact', () => {
+    const files = { ...blank, 'main.js': 'console.log("🌊")\r\n', 'my notes.md': 'Δ', 'empty.css': '' }
+    const unzipped = unzipSync(sourceArchive(files))
+    expect(Object.fromEntries(Object.entries(unzipped).map(([name, bytes]) => [name, strFromU8(bytes)]))).toEqual(files)
+  })
+  it('does not create a ZIP that loses a file on a case-insensitive desktop', () => {
+    expect(() => sourceArchive({ ...blank, 'Main.js': 'different' })).toThrow(/Main.js.*main.js/)
+    expect(() => sourceArchive({ ...blank, 'AUX.notes.md': '' })).toThrow(/AUX.notes.md/)
+  })
   it('restores a multi-file edit, active document, manual preview, and editor settings', () => {
     const edited = { ...starter, 'main.js': 'console.log("Δ")', 'notes.md': 'hello' }
     const json = snapshot(edited, 'notes.md', { ...DEFAULT_EDITOR_SETTINGS, fontSize: 19 }, false)

@@ -10,6 +10,7 @@ import { Commands, FileIcon, NameDialog, type Command } from './Controls'
 import { Preview, OutputPanel, usePreview, type Panel } from './Output'
 import { Sidebar } from './Sidebar'
 import { buildPage } from './preview'
+import { sourceArchive } from './archive'
 import { blank, projectName, download, ROOT, readProject, snapshot, sourceFiles, starter } from './project'
 import { useDraft, type readDraft } from './draft'
 import s from './Studio.module.css'
@@ -115,7 +116,20 @@ export function Studio({ initial }: { initial: ReturnType<typeof readDraft> }) {
   }, [active, projectTitle])
 
   const exportProject = () => download(projectTitle + '.sketch.json', raw, 'application/json')
+  function exportSources() {
+    try {
+      download(projectTitle + '.zip', sourceArchive(files), 'application/zip')
+    } catch (error) {
+      void ask({
+        title: 'Could not export source files',
+        message: (error instanceof Error ? error.message : 'Could not create the ZIP.') +
+          ' You can still download the Sketch project to keep all edits.',
+        buttons: [{ id: 'close', label: 'Close' }],
+      })
+    }
+  }
   const exports: Command[] = [
+    { label: 'Download source ZIP', icon: <Code />, run: exportSources },
     { label: 'Download standalone HTML', icon: <Globe />, run: () => download(projectTitle + '.html', buildPage(files, false), 'text/html') },
     { label: 'Download Sketch project', icon: <Download />, run: exportProject },
     ...(active ? [{ label: 'Download ' + active, icon: <FileIcon name={active} />, run: () => download(active, files[active], 'text/plain') }] : []),

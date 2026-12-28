@@ -47,6 +47,10 @@ Closing a tab in the editor keeps the underlying file. Use its **…** menu to r
 download or delete it. Browser storage belongs to the site's origin: changing host, port,
 profile or browser starts a separate draft.
 
+- **Download source ZIP** saves every current file, including edits and files with closed tabs.
+  Extract the ZIP into an empty folder, then use **Open Folder** in Sketch desktop. The files
+  keep their original names and relative references. If two names differ only by case or a
+  name is reserved on Windows, rename the file before exporting or save a Sketch project.
 - **Download Sketch project** saves versioned JSON with `version: 1`, a `files` map of filenames
   to source text, the `active` filename, editor `settings` and the `live` preference.
   **Import Sketch project** validates the files before asking to replace the current project.

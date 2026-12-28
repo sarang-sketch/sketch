@@ -105,7 +105,7 @@ export function findMatches(files: Record<string, string>, term: string) {
   return hits
 }
 
-export function download(name: string, content: string, type: string) {
+export function download(name: string, content: BlobPart, type: string) {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([content], { type }))
   link.download = name
