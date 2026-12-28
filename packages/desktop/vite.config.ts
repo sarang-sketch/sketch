@@ -410,7 +410,8 @@ export default defineConfig(({ mode }) => ({
     transformIndexHtml: {
       order: 'pre',
       handler: (html) => html.replace('/src/main.tsx', '/src/web/main.tsx')
-        .replace('<title>Sketch</title>', '<title>Sketch — Web IDE</title>'),
+        .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="Edit HTML, CSS and JavaScript in your browser with a live preview and console. Open a source ZIP or start with Solar Drift. No account required." />')
+        .replace('<title>Sketch</title>', '<title>Sketch — Live HTML, CSS and JavaScript editor</title>'),
     },
   } : sketchBridgePlugin()],
   clearScreen: false,

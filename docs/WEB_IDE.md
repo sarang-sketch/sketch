@@ -1,7 +1,7 @@
 # Sketch in the browser
 
-Run [the quick start](../README.md#try-the-web-editor) and open the address printed by
-`npm run dev`. The browser editor is a static app. It does not start the desktop engine,
+[Open the live editor](https://sarang-sketch.github.io/sketch/) or [run it locally](../README.md#run-locally).
+The browser editor is a static app. It does not start the desktop engine,
 open your filesystem, or send projects to a model.
 
 ## Edit a project
@@ -48,13 +48,16 @@ download or delete it. Browser storage belongs to the site's origin: changing ho
 profile or browser starts a separate draft.
 
 - **Download source ZIP** saves every current file, including edits and files with closed tabs.
-  Extract the ZIP into an empty folder, then use **Open Folder** in Sketch desktop. The files
+  Reopen it with **Import source ZIP or Sketch project**, or extract it into an empty folder
+  and use **Open Folder** in Sketch desktop. The files
   keep their original names and relative references. If two names differ only by case or a
   name is reserved on Windows, rename the file before exporting or save a Sketch project.
 - **Download Sketch project** saves versioned JSON with `version: 1`, a `files` map of filenames
   to source text, the `active` filename, editor `settings` and the `live` preference.
-  **Import Sketch project** validates the files before asking to replace the current project.
-  Your local editor preferences stay in effect. Select **Run** to execute the imported project.
+- **Import source ZIP or Sketch project** checks the files before asking to replace the draft.
+  For ZIPs, put `index.html` and the other UTF-8 files directly at the top level, without a
+  containing folder. Use unique, portable names. Both formats keep your local editor
+  preferences and open with automatic execution off. Select **Run** to start the preview.
 - **Download standalone HTML** embeds directly referenced local scripts and stylesheets in one
   HTML file. It has no Sketch console bridge or preview restrictions. The source project is
   the right format for editing again.

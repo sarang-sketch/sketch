@@ -1,4 +1,4 @@
-![Sketch — Solar Drift](docs/assets/solar-drift.svg)
+[![Sketch — open Solar Drift in the live editor](docs/assets/solar-drift.svg)](https://sarang-sketch.github.io/sketch/)
 
 # Sketch
 
@@ -12,10 +12,34 @@ a model, or an API key.
 [![Native packages](https://github.com/sarang-sketch/sketch/actions/workflows/package.yml/badge.svg)](https://github.com/sarang-sketch/sketch/actions/workflows/package.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-[Try the web editor](#try-the-web-editor) · [Run the desktop IDE](#run-the-desktop-ide) ·
+[**Open the live editor ↗**](https://sarang-sketch.github.io/sketch/) · [Run locally](#run-locally) · [Run the desktop IDE](#run-the-desktop-ide) ·
 [Choose a model](#choose-a-model) · [Contribute](CONTRIBUTING.md)
 
 ## Try the web editor
+
+Open [Solar Drift](https://sarang-sketch.github.io/sketch/) in your browser. In `main.js`, change `waves: 48` to
+`waves: 12`. The canvas redraws and the console reports the new layer count. Try changing
+the colors in `scene.sun`, then switch to the phone viewport.
+
+| To… | Use… |
+| --- | --- |
+| Open a file or command | **Ctrl+K** or the search box |
+| Find a symbol across files | **Ctrl+Shift+F**, then select a matching line |
+| Run only when you choose | Switch **Live** to **Manual**, then press **Ctrl+Enter** |
+| Start over or reopen a project | Click the project name at the top left |
+| Continue in the desktop IDE | **Export → Download source ZIP**, then extract it and open the folder |
+| Reopen a ZIP or a Sketch project | Click the project name → **Import source ZIP or Sketch project** |
+| Share a page anyone can open | **Export → Download standalone HTML** |
+
+The browser saves one draft and, when space permits, the project it replaced. Use **Restore
+previous project** to switch back. Export a copy before clearing site data. Imported and
+restored projects open with execution paused.
+
+The web editor supports flat HTML, CSS and JavaScript projects. For packages, local folders,
+Git, a shell or AI tools, use desktop. See the [web guide](docs/WEB_IDE.md) for limits,
+hosting and the project format.
+
+## Run locally
 
 Install Git and Node.js 22, then clone the preview branch:
 
@@ -27,27 +51,8 @@ npm run build:core
 npm run dev
 ```
 
-Open **[127.0.0.1:5173](http://127.0.0.1:5173/)**. In `main.js`, change `waves: 48` to
-`waves: 12`. The canvas redraws and the console reports the new layer count. Try changing
-the colors in `scene.sun`, then switch to the phone viewport.
-
-| To… | Use… |
-| --- | --- |
-| Open a file or command | **Ctrl+K** or the search box |
-| Find a symbol across files | **Ctrl+Shift+F**, then select a matching line |
-| Run only when you choose | Switch **Live** to **Manual**, then press **Ctrl+Enter** |
-| Start over or reopen a project | Click the project name at the top left |
-| Continue in the desktop IDE | **Export → Download source ZIP**, then extract it and open the folder |
-| Reopen a project in the browser | **Export → Download Sketch project** |
-| Share a page anyone can open | **Export → Download standalone HTML** |
-
-The browser saves one draft and, when space permits, the project it replaced. Use **Restore
-previous project** to switch back. Export a copy before clearing site data. Imported and
-restored projects open with execution paused.
-
-The web editor supports flat HTML, CSS and JavaScript projects. For packages, local folders,
-Git, a shell or AI tools, use desktop. See the [web guide](docs/WEB_IDE.md) for limits,
-hosting and the project format.
+Open **[127.0.0.1:5173](http://127.0.0.1:5173/)**. Browser drafts are local to each site.
+Use **Export** to move a project between the hosted editor and your local copy.
 
 ## Run the desktop IDE
 
