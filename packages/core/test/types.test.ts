@@ -40,6 +40,7 @@ const ALL_EVENT_KINDS: EventKind[] = [
   'edit_proposed', 'edit_accepted', 'edit_rejected',
   'tool_called', 'tool_denied',
   'budget_exceeded', 'cache_hit', 'strategy_selected', 'model_selected',
+  'team_status', 'team_message',
   'memory_retrieved', 'memory_superseded', 'diagram_updated',
   'skill_trained',
   'run_completed', 'run_failed', 'eval_scored',
@@ -64,6 +65,7 @@ const EVENT_KIND_EXHAUSTIVE: Record<EventKind, true> = {
   verify_started: true, verify_result: true, edit_proposed: true, edit_accepted: true,
   edit_rejected: true, tool_called: true, tool_denied: true, budget_exceeded: true,
   cache_hit: true, strategy_selected: true, model_selected: true, memory_retrieved: true,
+  team_status: true, team_message: true,
   memory_superseded: true, diagram_updated: true, skill_trained: true, run_completed: true,
   run_failed: true, eval_scored: true,
 }
@@ -73,9 +75,9 @@ function roundTrip<T>(value: T): T {
 }
 
 describe('EventKind', () => {
-  it('has exactly the 31 kinds the design specifies', () => {
-    expect(ALL_EVENT_KINDS).toHaveLength(31)
-    expect(new Set(ALL_EVENT_KINDS).size).toBe(31)
+  it('has the 31 original kinds plus the two team discussion facts', () => {
+    expect(ALL_EVENT_KINDS).toHaveLength(33)
+    expect(new Set(ALL_EVENT_KINDS).size).toBe(33)
   })
 
   it('separates a question from its answer instead of overloading `ask`', () => {

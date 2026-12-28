@@ -14,12 +14,13 @@ Closes #
 
 ```
 npm run build        # first: desktop typecheck consumes core's emitted declarations
+npm run build:web
 npm run typecheck
 npm test -w @sketch/core
 npm test -w @sketch/desktop
 ```
 
-- [ ] All four exit 0, **offline, with no API key in the environment**
+- [ ] All checks exit 0, **offline, with no API key in the environment**
 - [ ] Suite run twice: once with `SKETCH_FAKE_PROVIDER=1`, once with it unset
 - [ ] No test was skipped, loosened, or deleted to get green
 

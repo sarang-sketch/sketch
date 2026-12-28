@@ -4,6 +4,13 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -19,13 +26,42 @@ jobs:
           sudo apt-get install -y ripgrep
       - run: npm ci
       - run: npm run build
+      - run: npm run check:bundle -w @sketch/desktop
+      - run: npm run build:web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sketch-web
+          path: packages/desktop/dist-web/
+          if-no-files-found: error
       - run: npm run typecheck
       - run: npm test -w @sketch/core
       - run: npm test -w @sketch/desktop
       - run: npm run bench:check
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && hashFiles('.sketch/bench/*.json') != ''
         with:
           name: internal-benchmark-report
           path: .sketch/bench/*.json
           if-no-files-found: error
+
+  pages:
+    name: Publish web editor
+    needs: verify
+    if: github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name == vars.SKETCH_PAGES_BRANCH
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sketch-web
+          path: site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
