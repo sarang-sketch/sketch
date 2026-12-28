@@ -92,6 +92,9 @@ beforeAll(async () => {
   })
   port = await listen(server)
   base = `http://127.0.0.1:${port}`
+  // Pay the cold module transform cost during suite setup. The first ping still
+  // runs the bridge's lazy initialization and the full socket round trip.
+  await import('@sketch/core')
 })
 
 afterAll(async () => {

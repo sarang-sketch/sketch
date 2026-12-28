@@ -34,6 +34,7 @@ interface ClientContextValue {
   events: SketchEvent[]
   status: EngineStatus
   publish: (event: SketchEvent) => void
+  recover: (events: readonly SketchEvent[]) => void
 }
 
 const ClientContext = createContext<ClientContextValue | null>(null)
@@ -62,6 +63,45 @@ export function SketchClientProvider({ children, client: injected }: SketchClien
     if (seen.current.has(event.id)) return
     seen.current.add(event.id)
     setEvents((prev) => [...prev, event])
+  }, [])
+
+  // A final response can recover frames lost or delayed on the event transport.
+  // Insert missing predecessors before their observed successors; appending them
+  // would put an acceptance before its proposal and make a written file look pending.
+  const recover = useCallback((recovered: readonly SketchEvent[]) => {
+    if (recovered.length === 0) return
+    const byRun = new Map<string, SketchEvent[]>()
+    const indexes = new Map<string, Map<string, number>>()
+    for (const event of recovered) {
+      const run = byRun.get(event.runId) ?? []
+      const order = indexes.get(event.runId) ?? new Map<string, number>()
+      if (order.has(event.id)) continue
+      order.set(event.id, run.length)
+      run.push(event)
+      byRun.set(event.runId, run)
+      indexes.set(event.runId, order)
+      seen.current.add(event.id)
+    }
+    setEvents((previous) => {
+      const next: SketchEvent[] = []
+      const cursors = new Map<string, number>()
+      for (const observed of previous) {
+        const run = byRun.get(observed.runId)
+        if (run === undefined) { next.push(observed); continue }
+        const at = indexes.get(observed.runId)!.get(observed.id)
+        const cursor = cursors.get(observed.runId) ?? 0
+        let through = at === undefined ? cursor : at + 1
+        if (at === undefined) {
+          while (through < run.length && run[through]!.ts < observed.ts) through++
+        }
+        if (through > cursor) next.push(...run.slice(cursor, through))
+        cursors.set(observed.runId, Math.max(cursor, through))
+        // UI-originated review decisions are not in the engine response; retain them.
+        if (at === undefined) next.push(observed)
+      }
+      for (const [runId, run] of byRun) next.push(...run.slice(cursors.get(runId) ?? 0))
+      return next
+    })
   }, [])
 
   useEffect(() => {
@@ -96,8 +136,8 @@ export function SketchClientProvider({ children, client: injected }: SketchClien
   }, [client])
 
   const value = useMemo<ClientContextValue>(
-    () => ({ client, events, status, publish: append }),
-    [client, events, status, append],
+    () => ({ client, events, status, publish: append, recover }),
+    [client, events, status, append, recover],
   )
 
   return <ClientContext.Provider value={value}>{children}</ClientContext.Provider>
@@ -169,4 +209,10 @@ export function useEventPublisher(): (event: SketchEvent) => void {
 const NO_PUBLISH = (): void => {}
 export function useOptionalEventPublisher(): (event: SketchEvent) => void {
   return useContext(ClientContext)?.publish ?? NO_PUBLISH
+}
+
+/** Restore the engine's authoritative event order after transport gaps. */
+const NO_RECOVER = (_events: readonly SketchEvent[]): void => {}
+export function useOptionalEventRecovery(): (events: readonly SketchEvent[]) => void {
+  return useContext(ClientContext)?.recover ?? NO_RECOVER
 }

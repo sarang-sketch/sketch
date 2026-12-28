@@ -70,7 +70,46 @@ manifest records `passed: true`, and each is strictly under the unchanged 100,00
 | macOS | `dmg/Sketch_0.1.0_aarch64.dmg` | 40,239,845 | `68ef4372f90b9387b9be0ed588e69a5d190430887cd45900f52d8dbcf749a437` | UDIF `koly` trailer |
 | Linux | `deb/Sketch_0.1.0_amd64.deb` | 48,572,918 | `c155fdd3a9d97efa637b39daaab1bfd8b5b2cb807f6cb628f7b6e9116720b93b` | `ar` archive, `debian-binary` 2.0 |
 
-Task 12.1 is complete on this evidence. Two limits are explicit: local Windows packaging on the
-development host remains blocked by Application Control (OS error 4551) and missing `dlltool.exe`,
-and none of these packages is Authenticode- or Developer ID-signed. A successful native matrix is
-also not release publication, so task 12.3 stays open.
+Task 12.1 is complete on this evidence. One limit is explicit: none of these packages is
+Authenticode- or Developer ID-signed. A successful native matrix is also not release publication, so
+task 12.3 stays open.
+
+## Local Windows builds
+
+The MSVC linker needs the Windows SDK, which the *Desktop development with C++* workload of the
+Visual Studio Build Tools includes. `LNK1181: cannot open input file 'kernel32.lib'` means the SDK is
+missing: add it in the Visual Studio Installer, then `npm run package:windows -w @sketch/desktop`
+works as in CI.
+
+Without the SDK, the GNU toolchain also builds a working installer, with one difference to know
+about. Install `stable-x86_64-pc-windows-gnu` with `rustup`, put MinGW-w64 on `PATH`, and set
+`RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu` and `SKETCH_TARGET_TRIPLE=x86_64-pc-windows-gnu`.
+A GNU build loads `WebView2Loader.dll` at run time instead of linking it in, so the installer must
+carry that file beside `sketch-desktop.exe`, or the installed app cannot start. Pass a `--config`
+whose `bundle.resources` keeps `resources/sketch-engine.mjs` and adds
+`target/release/WebView2Loader.dll` as `WebView2Loader.dll`. Published installers come from the
+MSVC build in `package.yml`.
+
+### Local Windows verification — 21 November 2026
+
+A fresh x64 MSVC build of the local working tree produced
+`packages/desktop/src-tauri/target/release/bundle/nsis/Sketch_0.1.0_x64-setup.exe`:
+**27,788,007 bytes**, SHA-256
+`b31c1e0e7fab81a5e8e06a04f1e08220a5f3646982421c4d643ec2e98c48e9f9`.
+The strict package-size gate, sidecar protocol check, 15-second boot smoke,
+30 terminal tests and 35 native policy/credential tests passed. The native
+Cowork, Code, Settings and access-menu views were also reviewed.
+
+The build used existing MSVC tools and a cached Microsoft Windows SDK whose
+resource compiler had a valid Microsoft signature. This replaces the stale local
+17 November installer. It remains an unsigned local working-tree build, with no
+clean-machine installation/offline proof or published release attestation.
+
+### Local Windows verification — 29 December 2026
+
+The x64 MSVC build produced `Sketch_0.1.0_x64-setup.exe` (**27,794,636 bytes**,
+SHA-256 `4123b4ddf35491e7f212d0f6de9d093e673ea40e6cda0689084f382eaf276f09`).
+The size check and 15-second boot check with a temporary profile passed. The bundled
+engine passed the protocol checks and reported an aborted run when Start and Stop arrived
+together. This is an unsigned local build, not a tagged release or a clean-machine
+installation test.

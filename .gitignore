@@ -3,6 +3,7 @@ node_modules/
 
 # Build output
 dist/
+dist-web/
 build/
 *.tsbuildinfo
 
@@ -42,6 +43,18 @@ Thumbs.db
 # EXTENSIBILITY, PACKAGING, RELEASES and OFFLINE-PROOF. Everything below is a
 # private planning or review artifact and is deliberately not part of the repo.
 sol.md
+asta.md
+docs/overhaul/
+docs/product/
+docs/*AUDIT*.md
+docs/*REVIEW*.md
+docs/*REPORT*.md
+docs/IMPLEMENTATION_STATUS.md
+docs/SKETCH_IMPLEMENTATION_ROADMAP.md
+docs/SKETCH_CHANGELOG.md
+packages/desktop/scripts/w[0-9]*.mjs
+packages/desktop/scripts/w[0-9]*.ps1
+packages/core/scripts/w[0-9]*.mjs
 antigravity-review.md
 codex-review.md
 claude.md
@@ -56,6 +69,9 @@ what-not-we-are-building.md
 # Local developer helper scripts (machine-specific)
 install_sdk.bat
 packages/desktop/build.bat
+
+# Local agent-tool settings (per machine; the specs under .kiro/specs/ stay tracked)
+.kiro/settings/
 
 # Scratch folder and loose captures. Published screenshots live in docs/assets/.
 picture/

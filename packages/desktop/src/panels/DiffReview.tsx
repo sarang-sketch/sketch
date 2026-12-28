@@ -103,7 +103,20 @@ export function DiffReview() {
   const latest = useRef(state)
   latest.current = state
 
-  const proposals = useMemo(() => proposalsFrom(events, root ?? ''), [events, root])
+  const { reviewRunId, conversations } = state
+  const runRoots = useMemo(() => {
+    const known = new Map<string, string>()
+    for (const conversation of conversations) {
+      for (const message of conversation.messages) {
+        const runRoot = message.root ?? conversation.root
+        if (message.runId && runRoot) known.set(message.runId, runRoot)
+      }
+    }
+    return known
+  }, [conversations])
+  const proposals = useMemo(() =>
+    proposalsFrom(reviewRunId === null ? events : events.filter((event) => event.runId === reviewRunId), root ?? '', runRoots),
+  [events, reviewRunId, root, runRoots])
 
   const selected =
     (selectedId === null ? undefined : proposals.find((proposal) => proposal.id === selectedId)) ??
@@ -188,14 +201,18 @@ export function DiffReview() {
   const applyReview = useCallback(
     async (proposal: Proposal) => {
       const projectRoot = latest.current.projectRoot
-      if (!projectRoot) {
-        setProblem('Cannot apply this proposal: no project folder is open.')
+      if (!projectRoot || latest.current.sessionRunActive) {
+        setProblem(projectRoot ? 'Stop the active task before applying changes.' : 'Cannot apply this proposal: no project folder is open.')
         return
       }
       setBusy(true)
       setProblem(null)
       try {
         for (const file of proposal.files) {
+          if (latest.current.projectRoot !== projectRoot) {
+            setProblem('The project changed. Reopen the original project to continue review.')
+            return
+          }
           const indexes = allHunkIndexes(file.hunks)
           const accepted = indexes.filter(
             (index) => verdictIn(verdicts, proposal, file, index) === 'accept',
@@ -212,6 +229,10 @@ export function DiffReview() {
           // (Requirement 16.5).
           if (accepted.length > 0) {
             const baseline = await baselineFor(file)
+            if (latest.current.projectRoot !== projectRoot || latest.current.sessionRunActive) {
+              setProblem('The workspace changed or a task started. Review the proposal again when the workspace is ready.')
+              return
+            }
             if (!baseline.ok) {
               setProblem(baseline.message)
               return
@@ -465,7 +486,7 @@ export function DiffReview() {
                             className={`${styles.hunkBtn} ${verdict === 'accept' ? styles.hunkBtnOn : ''}`}
                             aria-pressed={verdict === 'accept'}
                             aria-label={`Accept hunk ${index + 1} of ${file.statedPath}`}
-                            disabled={busy || !planWrittenForSelectedRun}
+                            disabled={busy || state.sessionRunActive || !planWrittenForSelectedRun}
                             title={
                               planWrittenForSelectedRun
                                 ? undefined
@@ -479,7 +500,7 @@ export function DiffReview() {
                             className={`${styles.hunkBtn} ${verdict === 'reject' ? styles.hunkBtnOn : ''}`}
                             aria-pressed={verdict === 'reject'}
                             aria-label={`Reject hunk ${index + 1} of ${file.statedPath}`}
-                            disabled={busy}
+                            disabled={busy || state.sessionRunActive}
                             onClick={() => setVerdict(file, index, 'reject')}
                           >
                             <X size={12} /> Reject
@@ -531,7 +552,7 @@ export function DiffReview() {
             <button
               className={styles.applyBtn}
               disabled={
-                busy ||
+                busy || state.sessionRunActive ||
                 !planWrittenForSelectedRun ||
                 totalHunks === 0 ||
                 undecided > 0 ||
@@ -554,7 +575,7 @@ export function DiffReview() {
             </button>
             <button
               className={styles.rejectBtn}
-              disabled={busy}
+              disabled={busy || state.sessionRunActive}
               title="Reject every hunk. Nothing is written."
               onClick={() => rejectEverything(selected)}
             >

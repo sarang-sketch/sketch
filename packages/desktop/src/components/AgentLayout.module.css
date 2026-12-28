@@ -1,21 +1,90 @@
 .layout {
+  position: relative;
   display: flex;
   height: 100%;
   width: 100%;
-  background-color: #121212;
+  background-color: var(--bg-primary);
   overflow: hidden;
 }
 
 .sidebar {
-  width: 260px;
+  width: var(--cowork-sidebar-width, 244px);
   height: 100%;
   flex-shrink: 0;
+  position: relative;
+  border-right: 1px solid var(--border);
+  order: 0;
+}
+
+/* A narrow window: the conversation list floats over the chat instead of squeezing it. */
+.sidebarFloating {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  max-width: calc(100% - 48px);
+  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.45);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  border: 0;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.35);
+  cursor: default;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  order: 1;
 }
 
 .main {
   flex: 1;
+  min-width: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  container-type: inline-size;
 }
+.taskBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  height: var(--control-lg);
+  flex-shrink: 0;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-sm);
+}
+.taskName { display: flex; align-items: center; min-width: 0; gap: 8px; color: var(--text-muted); }
+.taskName > svg { flex-shrink: 0; }
+.taskName strong { font-weight: 550; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
+.detailsToggle { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; border-radius: 5px; color: var(--text-secondary); min-height: var(--control-sm); padding: 0 8px; }
+.detailsToggle[aria-expanded='true'] { background: var(--accent-subtle); color: var(--accent); }
+.detailsToggle:hover { background: var(--bg-hover); color: var(--text-primary); }
+.attentionMark { color: var(--warning); }
+.details { display: flex; position: relative; min-width: 0; flex: 0 0 auto; border-left: 1px solid var(--border); background: var(--bg-secondary); }
+.details > :last-child { flex: 1; min-width: 0; }
+.detailsHandle { left: -3px; }
+.detailsFloating { position: absolute; inset: 0 0 0 auto; z-index: 30; max-width: calc(100% - 48px); box-shadow: var(--shadow-lg); }
+.layout[data-details='left'] .details { order: -1; border-left: 0; border-right: 1px solid var(--border); }
+.layout[data-details='left'] .detailsHandle { left: auto; right: -3px; }
+.layout[data-details='left'] .detailsFloating { inset: 0 auto 0 0; }
+@container (max-width: 460px) {
+  .taskBar { padding: 0 10px; }
+}
+.resizeHandle { right: -3px; }
+.layout[data-sidebar='right'] .sidebar { order: 2; border-right: 0; border-left: 1px solid var(--border); }
+.layout[data-sidebar='right'] .sidebarFloating { right: 0; left: auto; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.45); }
+.layout[data-sidebar='right'] .resizeHandle { left: -3px; right: auto; }
+.loading { display: grid; place-items: center; height: 100%; color: var(--text-muted); }

@@ -20,7 +20,7 @@
 //
 // Validates: Requirements 16.1, 16.2, 16.3
 
-import { toAbsolutePath } from '../editor/paths'
+import { isWithinRoot, toAbsolutePath } from '../editor/paths'
 import type { SketchEvent } from '../lib/contracts'
 import { parseUnifiedDiff, type DiffDiagnostic, type Hunk } from './diffEngine'
 
@@ -225,17 +225,25 @@ function targetOf(
  * no project is open, in which case paths are kept exactly as stated rather than
  * resolved against nothing.
  */
-export function proposalsFrom(events: readonly SketchEvent[], root: string): Proposal[] {
+export function proposalsFrom(events: readonly SketchEvent[], root: string, knownRoots: ReadonlyMap<string, string> = new Map()): Proposal[] {
   const proposals: Proposal[] = []
+  const roots = new Map(knownRoots)
+  for (const event of events) {
+    if (event.kind !== 'run_started') continue
+    const runRoot = readString(event.payload, 'root')
+    if (runRoot !== null) roots.set(event.runId, runRoot)
+  }
 
   for (const event of events) {
+    const runRoot = roots.get(event.runId) ?? root
+    if (root !== '' && !isWithinRoot(root, runRoot)) continue
     if (event.kind === 'edit_proposed') {
       proposals.push({
         id: event.id,
         runId: event.runId,
         ts: event.ts,
         iteration: readNumber(event.payload, 'iteration'),
-        files: filesFrom(event.payload, root),
+        files: filesFrom(event.payload, runRoot).filter((file) => runRoot === '' || isWithinRoot(runRoot, file.path)),
         outcome: { state: 'open' },
       })
       continue
@@ -243,7 +251,7 @@ export function proposalsFrom(events: readonly SketchEvent[], root: string): Pro
 
     if (event.kind !== 'edit_accepted' && event.kind !== 'edit_rejected') continue
 
-    const target = targetOf(proposals, event, root)
+    const target = targetOf(proposals, event, runRoot)
     if (target === undefined) continue
 
     const path = readString(event.payload, 'path')

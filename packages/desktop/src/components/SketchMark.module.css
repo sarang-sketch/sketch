@@ -1,0 +1,27 @@
+.mark { display: block; flex: 0 0 auto; overflow: visible; }
+.glyph { transform-origin: 20px 20px; }
+.guide { opacity: .2; }
+
+/* The leading stroke draws the S; its tail follows it off the path like a snake.
+   The turn belongs to the mark alone, leaving the text and hit area steady. */
+.animated .glyph { animation: sketch-turn 5.6s cubic-bezier(.4, 0, .2, 1) infinite; }
+.animated .ink { stroke-dasharray: 100 100; animation: sketch-draw 2.8s ease-in-out infinite; }
+
+@keyframes sketch-draw {
+  0% { stroke-dashoffset: 100; }
+  42%, 54% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -100; }
+}
+@keyframes sketch-turn {
+  0%, 35% { transform: rotate(0deg); }
+  78%, 100% { transform: rotate(360deg); }
+}
+
+/* A complete, still mark for both the OS preference and Sketch's own setting. */
+:global([data-motion='reduced']) .animated .glyph,
+:global([data-motion='reduced']) .animated .ink { animation: none !important; }
+:global([data-motion='reduced']) .animated .ink { stroke-dasharray: none; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .animated .glyph, .animated .ink { animation: none !important; }
+  .animated .ink { stroke-dasharray: none; stroke-dashoffset: 0; }
+}
